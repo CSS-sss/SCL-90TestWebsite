@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCL-90症状自评量表测评</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E2FF 50%, #E6F7FF 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="20" cy="20" r="3" fill="white" opacity="0.7"/><circle cx="60" cy="40" r="4" fill="white" opacity="0.7"/><circle cx="80" cy="20" r="2" fill="white" opacity="0.7"/><circle cx="40" cy="60" r="3" fill="white" opacity="0.7"/></svg>');
+            background-size: 200px 200px;
+            opacity: 0.5;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(135, 206, 235, 0.5);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #1E90FF;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #4682B4;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(135, 206, 235, 0.3);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #1E90FF, #87CEEB);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            border-left: 4px solid #1E90FF;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #2F4F4F;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(176, 226, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .option:hover {
+            background: rgba(135, 206, 235, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: rgba(30, 144, 255, 0.15);
+            border: 1px solid #1E90FF;
+            box-shadow: 0 0 10px rgba(30, 144, 255, 0.2);
+        }
+        
+        .option input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #1E90FF, #87CEEB);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #1C86EE, #7EC0EE);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:disabled {
+            background: #B0C4DE;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #E6F7FF 0%, #FFFFFF 100%);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+            position: relative;
+            border: 1px solid #87CEEB;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: #1E90FF;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 5px;
+        }
+        
+        .result-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #1E90FF;
+            text-align: center;
+        }
+        
+        .factor {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(135, 206, 235, 0.5);
+        }
+        
+        .factor-name {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #4682B4;
+        }
+        
+        .factor-score {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #2F4F4F;
+        }
+        
+        .analysis {
+            font-size: 14px;
+            color: #2F4F4F;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            background: rgba(176, 226, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .suggestion {
+            font-size: 14px;
+            color: #2F4F4F;
+            background: rgba(255, 250, 205, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .comfort {
+            font-size: 14px;
+            color: #2F4F4F;
+            background: rgba(240, 255, 240, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #32CD32;
+            font-style: italic;
+        }
+        
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(176, 226, 255, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            color: #4682B4;
+            text-align: center;
+        }
+        
+        .completion-message {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(30, 144, 255, 0.3);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 500px;
+            z-index: 10;
+        }
+        
+        .completion-message h2 {
+            color: #1E90FF;
+            margin-bottom: 15px;
+        }
+        
+        .completion-message p {
+            color: #4682B4;
+            margin-bottom: 20px;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 5;
+        }
+        
+        .overall-summary {
+            background: rgba(176, 226, 255, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .severity-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .normal {
+            background: rgba(144, 238, 144, 0.3);
+            color: #2E8B57;
+        }
+        
+        .mild {
+            background: rgba(255, 215, 0, 0.3);
+            color: #B8860B;
+        }
+        
+        .moderate {
+            background: rgba(255, 165, 0, 0.3);
+            color: #8B4513;
+        }
+        
+        .severe {
+            background: rgba(255, 99, 71, 0.3);
+            color: #8B0000;
+        }
+        
+        .personality-insight {
+            background: rgba(221, 160, 221, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 3px solid #9370DB;
+        }
+        
+        .encouragement {
+            background: rgba(255, 228, 181, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-style: italic;
+            border: 1px dashed #FFA500;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="container">
+        <header>
+            <h1>SCL-90症状自评量表</h1>
+            <p class="subtitle">本量表包含90个项目，从感觉、情感、思维、意识、行为直至生活习惯、人际关系、饮食睡眠等，均有涉及</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div id="question-container" class="question-container">
+            <!-- 问题将通过JavaScript动态加载 -->
+        </div>
+        
+        <div class="navigation">
+            <button id="prev-btn" disabled>上一题</button>
+            <button id="next-btn">下一题</button>
+        </div>
+        
+        <div class="completion-message" id="completion-message">
+            <h2>测评完成！</h2>
+            <p>您已完成所有90道题目，感谢您的认真参与</p>
+            <button id="show-results">查看测评结果</button>
+        </div>
+    </div>
+    
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="result-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">×</button>
+            <h2 class="result-title">SCL-90测评结果分析</h2>
+            <div id="results-content">
+                <!-- 结果将通过JavaScript动态生成 -->
+            </div>
+            <div class="disclaimer">
+                <p>温馨提示：本测评结果仅供参考，不能作为临床诊断依据。如有需要，请咨询专业心理医生。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SCL-90题目数据
+        const questions = [
+            "头痛",
+            "神经过敏，心中不踏实",
+            "头脑中有不必要的想法或字句盘旋",
+            "头晕或昏倒",
+            "对异性的兴趣减退",
+            "对旁人责备求全",
+            "感到别人能控制您的思想",
+            "责怪别人制造麻烦",
+            "忘记性大",
+            "担心自己的衣饰整齐及仪态的端正",
+            "容易烦恼和激动",
+            "胸痛",
+            "害怕空旷的场所或街道",
+            "感到自己的精力下降，活动减慢",
+            "想结束自己的生命",
+            "听到旁人听不到的声音",
+            "发抖",
+            "感到大多数人都不可信任",
+            "胃口不好",
+            "容易哭泣",
+            "同异性相处时感到害羞不自在",
+            "感到受骗，中了圈套或有人想抓住您",
+            "无缘无故地突然感到害怕",
+            "自己不能控制地大发脾气",
+            "怕单独出门",
+            "经常责怪自己",
+            "腰痛",
+            "感到难以完成任务",
+            "感到孤独",
+            "感到苦闷",
+            "过分担忧",
+            "对事物不感兴趣",
+            "感到害怕",
+            "您的感情容易受到伤害",
+            "旁人能知道您的私下想法",
+            "感到别人不理解您、不同情您",
+            "感到人们对您不友好，不喜欢您",
+            "做事必须做得很慢以保证做得正确",
+            "心跳得很厉害",
+            "恶心或胃部不舒服",
+            "感到比不上他人",
+            "肌肉酸痛",
+            "感到有人在监视您、谈论您",
+            "难以入睡",
+            "做事必须反复检查",
+            "难以作出决定",
+            "怕乘电车、公共汽车、地铁或火车",
+            "呼吸有困难",
+            "一阵阵发冷或发热",
+            "因为感到害怕而避开某些东西、场合或活动",
+            "脑子变空了",
+            "身体发麻或刺痛",
+            "喉咙有梗塞感",
+            "感到前途没有希望",
+            "不能集中注意",
+            "感到身体的某一部分软弱无力",
+            "感到紧张或容易紧张",
+            "感到手或脚发重",
+            "想到死亡的事",
+            "吃得太多",
+            "当别人看着您或谈论您时感到不自在",
+            "有一些不属于您自己的想法",
+            "有想打人或伤害他人的冲动",
+            "醒得太早",
+            "必须反复洗手、点数或触摸某些东西",
+            "睡得不稳不深",
+            "有想摔坏或破坏东西的冲动",
+            "有一些别人没有的想法或念头",
+            "感到对别人神经过敏",
+            "在商店或电影院等人多的地方感到不自在",
+            "感到任何事情都很困难",
+            "一阵阵恐惧或惊恐",
+            "感到在公共场合吃东西很不舒服",
+            "经常与人争论",
+            "单独一人时神经很紧张",
+            "别人对您的成绩没有作出恰当的评价",
+            "即使和别人在一起也感到孤单",
+            "感到坐立不安心神不定",
+            "感到自己没有什么价值",
+            "感到熟悉的东西变成陌生或不像是真的",
+            "大叫或摔东西",
+            "害怕会在公共场合昏倒",
+            "感到别人想占您的便宜",
+            "为一些有关性的想法而很苦恼",
+            "您认为应该因为自己的过错而受到惩罚",
+            "感到要很快把事情做完",
+            "感到自己的身体有严重问题",
+            "从未感到和其他人很亲近",
+            "感到自己有罪",
+            "感到自己的脑子有毛病"
+        ];
+
+        // 因子分类（题目索引从0开始）
+        const factors = {
+            "躯体化": [0, 3, 11, 26, 41, 48, 56, 57, 67, 80],
+            "强迫症状": [1, 2, 8, 9, 37, 43, 63, 72, 76, 84],
+            "人际关系敏感": [5, 20, 33, 35, 36, 58, 68, 69, 73, 81],
+            "抑郁": [4, 13, 14, 28, 29, 30, 31, 46, 52, 53, 70, 79, 85, 87],
+            "焦虑": [10, 22, 32, 38, 44, 55, 59, 64, 71, 75, 82],
+            "敌对": [6, 21, 23, 60, 61, 74, 78, 86],
+            "恐怖": [12, 24, 45, 47, 49, 50, 65, 66, 77, 83],
+            "偏执": [7, 16, 34, 42, 51, 62, 89],
+            "精神病性": [15, 17, 25, 39, 40, 54, 88],
+            "其他": [18, 19, 27, 88]
+        };
+
+        // 答案选项
+        const options = [
+            "没有",
+            "很轻",
+            "中等",
+            "偏重",
+            "严重"
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(-1);
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            displayQuestion(currentQuestion);
+            updateProgress();
+            
+            // 添加事件监听器
+            document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('show-results').addEventListener('click', showResults);
+            document.getElementById('close-modal').addEventListener('click', closeModal);
+            
+            // 点击模态框外部关闭
+            document.getElementById('result-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        });
+
+        // 显示问题
+        function displayQuestion(index) {
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.innerHTML = `
+                <div class="question-text">${index + 1}. ${questions[index]}</div>
+                <div class="options">
+                    ${options.map((option, i) => `
+                        <div class="option ${answers[index] === i ? 'selected' : ''}" data-value="${i}">
+                            <input type="radio" name="answer" id="option-${i}" value="${i}" ${answers[index] === i ? 'checked' : ''}>
+                            <label for="option-${i}">${option}</label>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // 添加选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    answers[currentQuestion] = value;
+                    
+                    // 更新选项样式
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // 自动跳转到下一题（如果不是最后一题）
+                    if (currentQuestion < questions.length - 1) {
+                        setTimeout(() => {
+                            nextQuestion();
+                        }, 300);
+                    } else {
+                        // 如果是最后一题，显示完成消息和遮罩
+                        document.getElementById('next-btn').disabled = true;
+                        document.getElementById('completion-message').style.display = 'block';
+                        document.getElementById('overlay').style.display = 'block';
+                    }
+                });
+            });
+            
+            // 更新按钮状态
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').disabled = currentQuestion === questions.length - 1;
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion(currentQuestion);
+                updateProgress();
+                document.getElementById('completion-message').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        // 关闭结果弹窗
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+            document.getElementById('completion-message').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // 显示结果
+        function showResults() {
+            // 计算各因子得分
+            const factorScores = {};
+            for (const [factor, indices] of Object.entries(factors)) {
+                const sum = indices.reduce((total, index) => {
+                    return total + (answers[index] >= 0 ? answers[index] : 0);
+                }, 0);
+                factorScores[factor] = {
+                    score: sum,
+                    average: sum / indices.length,
+                    count: indices.length
+                };
+            }
+            
+            // 计算总分
+            const totalScore = answers.reduce((sum, answer) => {
+                return sum + (answer >= 0 ? answer : 0);
+            }, 0);
+            
+            // 阳性项目数（得分≥2的项目数）
+            const positiveItems = answers.filter(answer => answer >= 2).length;
+            
+            // 阳性症状均分
+            const positiveAverage = positiveItems > 0 ? 
+                answers.filter(answer => answer >= 2).reduce((sum, answer) => sum + answer, 0) / positiveItems : 0;
+            
+            // 总体评估
+            let overallSeverity = "";
+            let severityClass = "";
+            if (totalScore < 160) {
+                overallSeverity = "正常范围";
+                severityClass = "normal";
+            } else if (totalScore < 200) {
+                overallSeverity = "轻度症状";
+                severityClass = "mild";
+            } else if (totalScore < 250) {
+                overallSeverity = "中度症状";
+                severityClass = "moderate";
+            } else {
+                overallSeverity = "重度症状";
+                severityClass = "severe";
+            }
+            
+            // 生成结果HTML
+            let resultsHTML = `
+                <div class="overall-summary">
+                    <h3>总体评估</h3>
+                    <p>总分: ${totalScore} <span class="severity-indicator ${severityClass}">${overallSeverity}</span></p>
+                    <p>总均分: ${(totalScore / questions.length).toFixed(2)}</p>
+                    <p>阳性项目数: ${positiveItems}</p>
+                    <p>阳性症状均分: ${positiveAverage.toFixed(2)}</p>
+                </div>
+            `;
+            
+            // 添加各因子结果
+            for (const [factor, data] of Object.entries(factorScores)) {
+                let analysis = "";
+                let suggestion = "";
+                let comfort = "";
+                let severity = "";
+                let severityClass = "";
+                
+                if (data.average < 1.5) {
+                    analysis = "您在此方面的症状非常轻微，在正常范围内。这表明您在这些方面的心理状态较为健康。";
+                    suggestion = "继续保持良好的生活习惯和积极的心态，定期进行自我观察和调节。";
+                    comfort = "您在这方面的表现很好，继续保持这种状态，您的心理健康状况令人欣慰。";
+                    severity = "正常范围";
+                    severityClass = "normal";
+                } else if (data.average < 2.5) {
+                    analysis = "您在此方面存在一些轻度症状，这可能与近期压力或生活事件有关。这些症状虽然对日常生活影响不大，但值得关注。";
+                    suggestion = "尝试通过规律作息、适度运动、与亲友交流等方式缓解压力。可以尝试冥想或放松训练来帮助自己。";
+                    comfort = "请记住，每个人在生活中都会经历一些起伏，这些轻微的症状是正常的反应。您已经迈出了关注自我心理健康的重要一步。";
+                    severity = "轻度症状";
+                    severityClass = "mild";
+                } else if (data.average < 3.5) {
+                    analysis = "您在此方面的症状已达到中度水平，这可能对您的日常生活产生了一定影响。这些症状值得认真对待。";
+                    suggestion = "建议寻求专业心理咨询或与医生讨论这些症状。同时，可以尝试建立更健康的生活习惯和应对压力的方式。";
+                    comfort = "请相信，您并不孤单，很多人都曾经历过类似的困扰。寻求帮助是勇敢的表现，也是走向康复的重要一步。";
+                    severity = "中度症状";
+                    severityClass = "moderate";
+                } else {
+                    analysis = "您在此方面的症状较为明显，可能对您的生活质量产生了显著影响。这些症状需要专业关注和支持。";
+                    suggestion = "强烈建议寻求专业心理健康服务。及早干预有助于改善症状和生活质量。同时，可以寻求家人和朋友的支持。";
+                    comfort = "请知道，您值得被关心和帮助。无论现在感觉多么困难，都有改善的可能。专业的帮助可以为您提供有效的支持。";
+                    severity = "重度症状";
+                    severityClass = "severe";
+                }
+                
+                resultsHTML += `
+                    <div class="factor">
+                        <div class="factor-name">${factor} <span class="severity-indicator ${severityClass}">${severity}</span></div>
+                        <div class="factor-score">得分: ${data.score} | 均分: ${data.average.toFixed(2)}</div>
+                        <div class="analysis">分析: ${analysis}</div>
+                        <div class="suggestion">建议: ${suggestion}</div>
+                        <div class="comfort">${comfort}</div>
+                    </div>
+                `;
+            }
+            
+            // 添加性格洞察
+            let personalityInsight = "";
+            if (totalScore < 160) {
+                personalityInsight = "根据测评结果，您可能是一个情绪稳定、适应能力强的人。您通常能够较好地处理生活中的压力，保持积极的心态。这种特质使您在面对挑战时更有韧性。";
+            } else if (totalScore < 200) {
+                personalityInsight = "根据测评结果，您可能是一个敏感、细腻的人，对自身和周围环境有较强的觉察力。这种特质使您富有同情心和创造力，但有时也可能让您更容易感受到压力。";
+            } else if (totalScore < 250) {
+                personalityInsight = "根据测评结果，您可能是一个深思熟虑、责任心强的人。您对自己和他人都有较高要求，这种特质使您在工作和学习中表现出色，但有时也可能带来额外的压力。";
+            } else {
+                personalityInsight = "根据测评结果，您可能是一个感受深刻、情感丰富的人。您对生活有深刻的体验和思考，这种特质使您富有洞察力，但有时也可能让您更容易感受到情绪的波动。";
+            }
+            
+            // 添加总体建议和鼓励
+            let overallSuggestion = "";
+            let encouragement = "";
+            
+            if (totalScore < 160) {
+                overallSuggestion = "您目前的心理状态较为健康。建议继续保持良好的生活习惯，包括规律作息、均衡饮食和适度运动。同时，培养积极的社交关系和兴趣爱好，这将有助于维持您的心理健康。";
+                encouragement = "您已经为自己建立了一个健康的心理基础，这是非常宝贵的财富。请继续保持对自我心理健康的关注，您正在为自己创造更美好的生活。";
+            } else if (totalScore < 200) {
+                overallSuggestion = "您目前有一些轻微的心理困扰。建议您关注自己的压力管理，尝试一些放松技巧如深呼吸、冥想或渐进式肌肉放松。同时，确保有足够的休息和娱乐时间，与亲友保持联系也很重要。";
+                encouragement = "请记住，关注自己的心理健康是一种勇气和智慧。您已经迈出了重要的一步，每一个小小的自我关怀都是通往更健康状态的基石。";
+            } else if (totalScore < 250) {
+                overallSuggestion = "您目前的心理困扰已达到中度水平。建议您考虑寻求专业心理咨询，学习更有效的应对策略。同时，尝试建立更健康的生活习惯，确保有足够的休息和放松时间。与信任的人分享您的感受也会有所帮助。";
+                encouragement = "请知道，寻求帮助是力量的象征，而非软弱。您已经勇敢地面对自己的感受，这是康复之路上最重要的一步。每一个黎明前都有最黑暗的时刻，但光明终将到来。";
+            } else {
+                overallSuggestion = "您目前的心理困扰较为明显。强烈建议您尽快寻求专业心理健康服务。同时，请确保有足够的支持系统，包括家人、朋友或支持团体。尝试建立规律的生活作息，避免孤立自己。";
+                encouragement = "在这个艰难的时刻，请记住您并不孤单。很多人在经历类似困难后都找到了恢复和成长的道路。您已经展现了巨大的勇气来完成这个测评，这是迈向康复的重要一步。请相信，无论现在感觉多么黑暗，总有希望和帮助存在。";
+            }
+            
+            resultsHTML += `
+                <div class="personality-insight">
+                    <h4>性格洞察</h4>
+                    <p>${personalityInsight}</p>
+                </div>
+                <div class="suggestion">
+                    <h4>总体建议</h4>
+                    <p>${overallSuggestion}</p>
+                </div>
+                <div class="encouragement">
+                    <p>${encouragement}</p>
+                </div>
+            `;
+            
+            document.getElementById('results-content').innerHTML = resultsHTML;
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
